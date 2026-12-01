@@ -340,6 +340,11 @@ pub mod __re_exports_uuid {
     pub use uuid;
 }
 
+#[cfg(feature = "tracing")]
+pub mod __re_exports_tracing {
+    pub use tracing_subscriber;
+}
+
 // With the `tracing` feature on, the generated level macros are not
 // compiled. Re-export `tracing`'s level macros at the crate root so
 // unqualified `info!`/`warn!`/`error!`/`debug!`/`trace!` call sites

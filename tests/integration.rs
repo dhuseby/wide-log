@@ -215,7 +215,7 @@ fn duration_auto_added() {
     );
 }
 
-// ---- Event key tests ----
+// Event key tests
 
 #[test]
 fn event_key_auto_added() {

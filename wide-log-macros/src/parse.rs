@@ -24,7 +24,7 @@ pub enum Marker {
     Counter,
 }
 
-// ── Key override types ──
+// Key override types
 
 /// Override for the `Log` built-in key and its sub-keys.
 #[derive(Debug, Clone, Default)]
@@ -695,7 +695,7 @@ mod tests {
         }
     }
 
-    // ── Override parsing tests ──
+    // Override parsing tests
 
     fn parse_full(src: &str) -> (KeyOverrides, JsonNode) {
         let ts: TokenStream2 = src.parse().unwrap();
@@ -795,7 +795,7 @@ mod tests {
         assert!(err.contains("expected ',' after override list"));
     }
 
-    // ── Override validation tests ──
+    // Override validation tests
 
     #[test]
     fn err_empty_override_value() {

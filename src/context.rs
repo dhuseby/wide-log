@@ -280,7 +280,7 @@ mod tests {
         assert!(cell.get().is_none());
     }
 
-    // ── RestoreOnDrop ──
+    // RestoreOnDrop
 
     // A static ContextCell is what the macro generates in production.
     // Note: in production this is a thread_local! so the cell is
@@ -365,7 +365,7 @@ mod tests {
         assert!(TEST_CELL.get_ptr().is_null());
     }
 
-    // ── loom model tests ──
+    // loom model tests
     //
     // These tests are gated on `--cfg loom` so the normal
     // `cargo test` build is unaffected. To run:

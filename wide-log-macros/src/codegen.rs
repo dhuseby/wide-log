@@ -5,6 +5,10 @@ use crate::parse::{
     DurationOverride, EventOverride, JsonNode, KeyOverrides, LogOverride, Marker, Number,
 };
 
+/// Codegen entry point of the `wide_log` proc macro. The parsed schema
+/// and key overrides produce the `EventKey` enum, thread-locals, guards,
+/// scope helpers, and level macros. Returns the tokens on success or a
+/// `syn::Error` on schema problems.
 pub fn generate(
     root: JsonNode,
     overrides: KeyOverrides,
@@ -539,6 +543,10 @@ impl GenContext {
             .collect();
 
         let enum_def = quote! {
+            /// Key type generated into the crate that invokes `wide_log`.
+            /// Each variant names one key in the event schema. A path is
+            /// a sequence of variants. The `Key` impl gives the variant
+            /// its JSON name and constant metadata.
             #[derive(Copy, Clone, PartialEq, Eq, Debug)]
             #[repr(u8)]
             pub enum EventKey {
@@ -576,6 +584,9 @@ impl GenContext {
         };
 
         let resolve_fn = quote! {
+            /// Resolves a dotted key path to the matching `EventKey`
+            /// sequence. An unknown path fails a debug assertion and
+            /// resolves to an empty slice.
             #[inline(always)]
             pub fn __wl_resolve_path(path: &str) -> &'static [EventKey] {
                 match path {
@@ -899,6 +910,9 @@ impl GenContext {
         };
 
         let builder_struct = quote! {
+            /// Builder that configures a `WideLogGuard`: the time zone,
+            /// the event id, the emit function, and an optional preset.
+            /// The preset applies shared constants to events across scopes.
             pub struct WideLogGuardBuilder<
                 F: FnOnce(&::wide_log::WideEvent<EventKey>) + Send + 'static = fn(&::wide_log::WideEvent<EventKey>),
             > {
@@ -935,11 +949,16 @@ impl GenContext {
             impl<F: FnOnce(&::wide_log::WideEvent<EventKey>) + Send + 'static>
                 WideLogGuardBuilder<F>
             {
+                /// Set the time zone used to stamp each event from this
+                /// builder. The default time zone is UTC.
                 pub fn with_timezone(mut self, tz: ::wide_log::__re_exports_core::jiff::tz::TimeZone) -> Self {
                     self.tz = tz;
                     self
                 }
 
+                /// Set a preset closure that runs on every event built
+                /// from this builder. The closure runs after the schema
+                /// defaults and before the event id is set.
                 // Pre-set constant fields on the
                 // builder so they are applied to every event created from
                 // this builder (or from `scope_with_defaults()` / a
@@ -975,6 +994,9 @@ impl GenContext {
                     self
                 }
 
+                /// Set the event id to the given fixed string.
+                /// Prefer this over `with_id` when the id does not
+                /// change between guards.
                 // A `&'static str` overload of
                 // `with_id` that avoids the closure + `Box<dyn FnOnce>`
                 // indirection for the common case of a fixed id.
@@ -985,6 +1007,9 @@ impl GenContext {
                     self
                 }
 
+                /// Set the event id from a closure that runs once when
+                /// the guard is built. Use this when the id varies per
+                /// event.
                 pub fn with_id<NewF: FnOnce() -> String + Send + 'static>(
                     mut self,
                     f: NewF,
@@ -993,6 +1018,9 @@ impl GenContext {
                     self
                 }
 
+                /// Replace the emit function with the given closure and
+                /// retype the builder. The closure receives the finished
+                /// event when the guard drops.
                 pub fn with_emit<NewF: FnOnce(&::wide_log::WideEvent<EventKey>) + Send + 'static>(
                     self,
                     emit_fn: NewF,
@@ -1005,6 +1033,9 @@ impl GenContext {
                     }
                 }
 
+                /// Build the guard and install its event as the active
+                /// event for this thread. The event is seeded with the
+                /// schema defaults, the preset, and the id.
                 pub fn build(self) -> WideLogGuard<F> {
                     let id_str = (self.id_fn)();
                     let mut inner = ::std::boxed::Box::new(
@@ -1045,6 +1076,7 @@ impl GenContext {
                 impl<F: FnOnce(&::wide_log::WideEvent<EventKey>) + Send + 'static>
                     WideLogGuardBuilder<F>
                 {
+                    /// Set the event id to a random UUID string.
                     pub fn with_uuid(self) -> Self {
                         self.with_id(|| ::wide_log::__re_exports_uuid::uuid::Uuid::new_v4().to_string())
                     }
@@ -1056,6 +1088,9 @@ impl GenContext {
 
         let guard_builder_fn = quote! {
             impl WideLogGuard<fn(&::wide_log::WideEvent<EventKey>)> {
+                /// Get a fresh builder from this guard type.
+                /// The builder starts with the default time zone, id
+                /// generator, and emit function.
                 pub fn builder() -> WideLogGuardBuilder<fn(&::wide_log::WideEvent<EventKey>)> {
                     WideLogGuardBuilder::new()
                 }
@@ -1139,6 +1174,10 @@ impl GenContext {
 
         let current_fn = if tokio {
             quote! {
+                /// Borrow the active event for the calling task.
+                /// Check the tokio task-local cell first and fall back
+                /// to the thread-local cell. Return `None` when no
+                /// guard is active.
                 #[inline(always)]
                 pub fn current() -> Option<&'static mut ::wide_log::WideEvent<EventKey>> {
                     // The deref of the stored raw pointer is technically
@@ -1165,6 +1204,8 @@ impl GenContext {
             }
         } else {
             quote! {
+                /// Borrow the active event for the calling thread.
+                /// Return `None` when no guard is active on this thread.
                 #[inline(always)]
                 pub fn current() -> Option<&'static mut ::wide_log::WideEvent<EventKey>> {
                     let ptr = CURRENT_EVENT.with(|c| c.get_ptr());
@@ -1202,6 +1243,12 @@ impl GenContext {
                     scope_with_defaults(emit_fn, |_| {}, f)
                 }
 
+                /// Run `f` inside a new wide event and emit that event
+                /// with the default emit function when the scope ends.
+                ///
+                /// The event is built on the first poll of the returned
+                /// future. It is emitted when that future completes or,
+                /// after its first poll, is dropped.
                 // The `scope_default*` functions only forward their
                 // arguments, so they are plain `fn`s that return the inner
                 // future. An `async fn` that awaits `f` stores `f` twice
@@ -1368,6 +1415,10 @@ impl GenContext {
                     }
                 }
 
+                /// Tower service that wraps every request in a wide
+                /// event scope. The scope uses a configured preset when
+                /// one is set, mirroring the layer that produced this
+                /// middleware.
                 #[derive(Clone)]
                 pub struct WideLogMiddleware<S> {
                     inner: S,
@@ -1400,6 +1451,9 @@ impl GenContext {
                     }
                 }
 
+                /// Response future produced by `WideLogMiddleware`.
+                /// The first poll starts the scope, and the event is
+                /// emitted when the future completes or drops.
                 pub struct WideLogFuture<ResBody, Err> {
                     inner: ::std::pin::Pin<::std::boxed::Box<dyn ::std::future::Future<Output = Result<ResBody, Err>> + Send>>,
                 }
@@ -1446,6 +1500,9 @@ impl GenContext {
 
         let capture_code = if tracing {
             quote! {
+                /// Subscriber layer that captures `tracing` records
+                /// into the active wide event. Capture tees: the records
+                /// still reach the other layers of the subscriber stack.
                 // Capture layer that appends canonical `tracing`
                 // records to the active wide event's `log` array.
                 // Tee semantics: the layer never suppresses other
@@ -1462,16 +1519,21 @@ impl GenContext {
                 }
 
                 impl WideLogCaptureLayer {
+                    /// Create a capture layer with no level floor.
+                    /// Equivalent to `WideLogCaptureLayer::default()`.
                     pub fn new() -> Self {
                         Self::default()
                     }
 
+                    /// Keep only records at or above this level for
+                    /// capture into the event. Forwarding to other
+                    /// layers is unaffected.
                     // Raise the capture floor: records above this
                     // level are skipped by capture (and only capture;
                     // forwarding to other layers is unaffected).
-                    // `tracing::Level` orders ERROR as the highest
-                    // value, so a floor of `Level::INFO` captures
-                    // INFO, WARN, and ERROR records.
+                    // `tracing-core` orders verbosity from `ERROR` up
+                    // to `TRACE`, so a floor of `Level::INFO`
+                    // captures INFO, WARN, and ERROR records.
                     #[must_use]
                     pub fn with_max_level(mut self, level: ::tracing::Level) -> Self {
                         self.max_level = ::std::option::Option::Some(level);
@@ -1914,7 +1976,7 @@ mod tests {
         n
     }
 
-    // ── to_pascal_case ──
+    // to_pascal_case
 
     #[test]
     fn to_pascal_case_simple() {
@@ -1952,7 +2014,7 @@ mod tests {
         assert_eq!(to_pascal_case("a.b"), "AB");
     }
 
-    // ── is_rust_keyword ──
+    // is_rust_keyword
 
     #[test]
     fn is_rust_keyword_recognizes_strict_keywords() {
@@ -2019,7 +2081,7 @@ mod tests {
         assert!(!is_rust_keyword(""));
     }
 
-    // ── auto_add_duration ──
+    // auto_add_duration
 
     #[test]
     fn auto_add_duration_inserts_default_path() {
@@ -2042,7 +2104,7 @@ mod tests {
         assert!(ctx.has_duration_marker);
     }
 
-    // ── auto_add_event ──
+    // auto_add_event
 
     #[test]
     fn auto_add_event_inserts_default_subtree() {
@@ -2064,7 +2126,7 @@ mod tests {
         assert!(ctx.has_event_key);
     }
 
-    // ── resolve_duration_subtree / resolve_event_subtree ──
+    // resolve_duration_subtree and resolve_event_subtree
 
     #[test]
     fn resolve_duration_subtree_empty_object() {
@@ -2097,7 +2159,7 @@ mod tests {
         assert!(!ctx.id_segments.is_empty());
     }
 
-    // ── validate ──
+    // validate
 
     #[test]
     fn validate_rejects_missing_duration_marker() {

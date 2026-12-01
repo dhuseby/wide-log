@@ -58,7 +58,7 @@ wide_log!({
 // No-op emit — isolates accumulation cost from serialization.
 fn noop_emit(_ev: &wide_log::WideEvent<EventKey>) {}
 
-// ---------- FMT_BUF ----------
+// FMT_BUF
 
 /// A single `info!` call with format args, backed by the
 /// reusable thread-local `FMT_BUF` (one allocation, reused
@@ -101,7 +101,7 @@ fn bench_fmt_buf(c: &mut Criterion) {
     group.finish();
 }
 
-// ---------- ULID_BUF ----------
+// ULID_BUF
 
 /// The default event id generator, backed by the reusable
 /// thread-local `ULID_BUF` (one allocation, reused across
@@ -132,7 +132,7 @@ fn bench_ulid_buf(c: &mut Criterion) {
     group.finish();
 }
 
-// ---------- with_id_str ----------
+// with_id_str
 
 /// `with_id_str` vs `with_id` (closure).
 ///
@@ -168,7 +168,7 @@ fn bench_with_id_str(c: &mut Criterion) {
     group.finish();
 }
 
-// ---------- End-to-end hot path ----------
+// End-to-end hot path
 
 /// End-to-end hot path: guard create + a few field sets + a log
 /// message + drop. This is the most representative single-event
@@ -237,7 +237,7 @@ fn bench_end_to_end(c: &mut Criterion) {
     group.finish();
 }
 
-// ---------- log-message path cost ----------
+// log-message path cost
 
 /// Cost of appending one log entry through the tracing dispatch
 /// path (capture layer + re-exported macros) versus the direct
