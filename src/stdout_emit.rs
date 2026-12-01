@@ -472,7 +472,7 @@ mod tests {
         v
     }
 
-    // ── FlushPolicy defaults ──
+    // FlushPolicy defaults
 
     #[test]
     fn default_policy_matches_documented_defaults() {
@@ -546,7 +546,7 @@ mod tests {
         );
     }
 
-    // ── time-based flush ──
+    // time-based flush
 
     /// Stress the time-based flush path: submit many lines quickly,
     /// then verify all of them were flushed (via a `flush()` call).
@@ -569,7 +569,7 @@ mod tests {
         flush();
     }
 
-    // ── line-count-based flush ──
+    // line-count-based flush
 
     /// Set a policy with `max_lines = 5` and verify that the
     /// line-count threshold triggers a flush.
@@ -593,7 +593,7 @@ mod tests {
         flush();
     }
 
-    // ── bytes-based flush ──
+    // bytes-based flush
 
     #[test]
     fn bytes_batched_up_to_max_bytes_before_flush() {
@@ -606,7 +606,7 @@ mod tests {
         flush();
     }
 
-    // ── explicit flush forces drain ──
+    // explicit flush forces drain
 
     #[test]
     fn explicit_flush_forces_drain() {
@@ -619,7 +619,7 @@ mod tests {
         assert!(start.elapsed() < Duration::from_secs(1));
     }
 
-    // ── writer exits gracefully on Sender drop ──
+    // writer exits gracefully on Sender drop
 
     /// The writer thread should exit when the channel is closed
     /// (i.e., when the only `Sender` is dropped). We can't easily
@@ -643,7 +643,7 @@ mod tests {
         // via process teardown.
     }
 
-    // ── per_line flushes every line ──
+    // per_line flushes every line
 
     #[test]
     fn per_line_mode_flushes_every_line() {
@@ -674,7 +674,7 @@ mod tests {
         }
     }
 
-    // ── policy change applies to future events only ──
+    // policy change applies to future events only
 
     #[test]
     fn policy_change_applies_to_future_events_only() {
@@ -706,7 +706,7 @@ mod tests {
         }
     }
 
-    // ── writer thread startup and shutdown ──
+    // writer thread startup and shutdown
 
     /// Smoke test: the writer thread is started lazily on the
     /// first `submit()` call and runs until the process exits.
@@ -721,7 +721,7 @@ mod tests {
         flush();
     }
 
-    // ── byte pipeline tests ──
+    // byte pipeline tests
 
     #[test]
     fn dropped_events_starts_at_zero() {
@@ -772,7 +772,7 @@ mod tests {
         let _ = before;
     }
 
-    // ── bounded channel with backpressure ──
+    // bounded channel with backpressure
 
     #[test]
     fn channel_capacity_default_is_unbounded() {

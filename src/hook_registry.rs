@@ -464,7 +464,7 @@ mod tests {
         let wrapped = std::future::ready([0u8; BIG_SIZE]);
         let size = std::mem::size_of_val(&scope_log_hook(noop_hook, wrapped));
         assert!(
-            size < 2 * BIG_SIZE,
+            size < BIG_SIZE + BIG_SIZE / 2,
             "scope_log_hook future is {size} bytes for a {BIG_SIZE}-byte future"
         );
     }

@@ -118,7 +118,7 @@ impl<K: Key> Serialize for Value<K> {
     }
 }
 
-// ── From impls ──
+// From impls
 
 impl<K: Key> From<bool> for Value<K> {
     #[inline]

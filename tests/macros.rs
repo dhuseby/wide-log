@@ -52,7 +52,7 @@ fn parse(slot: &CaptureSlot) -> sonic_rs::Value {
     sonic_rs::from_str(&json).unwrap()
 }
 
-// ---- All log-level macros work ----
+// All log-level macros work
 
 #[test]
 fn all_log_level_macros_literal() {
@@ -134,7 +134,7 @@ fn log_entries_accumulate_in_order() {
     assert_eq!(log[6]["message"], "seventh");
 }
 
-// ---- wl_set! with all value types ----
+// wl_set! with all value types
 
 #[test]
 fn wl_set_all_value_types() {
@@ -202,7 +202,7 @@ fn wl_set_with_unit_sets_null() {
     assert!(parsed["status"].is_null());
 }
 
-// ---- wl_inc! / wl_dec! / wl_add! ----
+// wl_inc! / wl_dec! / wl_add!
 
 #[test]
 fn wl_inc_initializes_to_one() {
@@ -313,7 +313,7 @@ fn wl_add_to_non_numeric_overwrites() {
     assert_eq!(parsed["status"], 5);
 }
 
-// ---- wl_null! ----
+// wl_null!
 
 #[test]
 fn wl_null_sets_null() {
@@ -346,7 +346,7 @@ fn wl_null_nested_path() {
     assert!(parsed["service"]["name"].is_null());
 }
 
-// ---- All macros are no-ops without a guard ----
+// All macros are no-ops without a guard
 
 #[test]
 fn all_macros_noop_without_guard() {
@@ -376,7 +376,7 @@ fn all_macros_noop_without_guard() {
     assert!(current().is_none());
 }
 
-// ---- info! shadowing tracing::info! ----
+// info! shadowing tracing::info!
 //
 // These tests pin the feature-off macro surface: the generated
 // level macros exist and shadow `tracing`'s when both are in
@@ -459,7 +459,7 @@ fn all_log_macros_shadow_tracing() {
     assert_eq!(log[4]["message"], "t");
 }
 
-// ---- mem::forget hazard on WideLogGuard ----
+// mem::forget hazard on WideLogGuard
 
 #[test]
 fn wide_log_guard_forget_does_not_emit() {
@@ -526,7 +526,7 @@ fn wide_log_guard_drop_restores_thread_local() {
     assert_eq!(inner_parsed["status"], "inner");
 }
 
-// ---- Send / Sync soundness ----
+// Send / Sync soundness
 
 #[test]
 fn value_k_is_send_sync() {
@@ -602,7 +602,7 @@ fn wide_log_guard_can_be_sent_across_threads() {
     });
 }
 
-// ---- Vec<u8> pipeline produces valid JSON line ----
+// Vec<u8> pipeline produces valid JSON line
 
 #[test]
 fn default_emit_produces_valid_json_line() {
@@ -626,7 +626,7 @@ fn default_emit_produces_valid_json_line() {
     assert!(parsed["event"]["id"].is_str());
 }
 
-// ---- producer EMIT_BUF does not grow unboundedly ----
+// producer EMIT_BUF does not grow unboundedly
 
 #[test]
 fn emit_buf_capacity_is_bounded_across_many_events() {
@@ -672,7 +672,7 @@ fn emit_buf_handles_increasing_event_sizes() {
     }
 }
 
-// ---- with_id_str overload ----
+// with_id_str overload
 
 #[test]
 fn with_id_str_overrides_event_id() {

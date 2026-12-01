@@ -50,6 +50,12 @@ pin_project! {
     /// `poll` panicked. If a caller catches a panic from the wrapped
     /// future, the future and guard remain owned by this `ScopeFuture`
     /// until it is dropped; the guard emits when that drop occurs.
+    ///
+    /// These panics are a deliberate deviation from the rule that library
+    /// code must not panic. A completed future cannot return its `Output`
+    /// a second time. Returning `Poll::Pending` would hide the mistake. An
+    /// invalid re-poll must therefore fail. The futures that `async fn`
+    /// produces behave the same way on a poll after completion.
     #[project = ScopeProj]
     #[project_replace = ScopeProjReplace]
     #[must_use = "futures do nothing unless you `.await` or poll them"]
@@ -60,12 +66,16 @@ pin_project! {
         },
         /// `init` has run. `future` is declared before `guard`: fields
         /// drop in declaration order.
+        ///
+        /// `poll_panicked` is set before the `poll` call on `future` and
+        /// cleared after a `Pending` result. A panic there leaves the
+        /// flag set and poisons this state against another poll.
         Running {
             #[pin]
             future: Fut,
             guard: G,
-            // Set before polling `future` and cleared after `Pending`.
-            // A panic therefore poisons this state against another poll.
+            // A doc comment directly on this field breaks the
+            // `pin_project!` grammar. The variant doc covers it.
             poll_panicked: bool,
         },
         /// Completed, or `init` panicked.
@@ -143,6 +153,29 @@ mod tests {
     use std::pin::pin;
     use std::rc::Rc;
     use std::task::Waker;
+
+    const BIG_SIZE: usize = 4096;
+
+    /// A future of exactly `BIG_SIZE` bytes that is never `Unpin`.
+    struct Big {
+        _bytes: [u8; BIG_SIZE],
+        _pin: std::marker::PhantomPinned,
+    }
+
+    impl Future for Big {
+        type Output = ();
+
+        fn poll(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<()> {
+            Poll::Ready(())
+        }
+    }
+
+    // The `Init` and `Running` states share storage: the payload exists
+    // once in memory, not once per state. A fn pointer keeps the `init`
+    // instantiation nameable for this check.
+    const _: () = assert!(
+        std::mem::size_of::<ScopeFuture<fn() -> (Big, ()), Big, ()>>() <= BIG_SIZE + BIG_SIZE / 2
+    );
 
     type DropLog = Rc<RefCell<Vec<&'static str>>>;
 
@@ -320,7 +353,6 @@ mod tests {
     fn init_and_running_states_share_storage() {
         // The closure owns a 4096-byte value and the running state owns
         // the same value. The enum must hold it once, not twice.
-        const BIG_SIZE: usize = 4096;
         let payload = [0u8; BIG_SIZE];
         let fut = ScopeFuture::new(move || (std::future::ready(payload), ()));
         let size = std::mem::size_of_val(&fut);

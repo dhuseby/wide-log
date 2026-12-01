@@ -40,7 +40,7 @@ wide_log!({
     "flag": null,
 });
 
-// ---------- Helpers ----------
+// Helpers
 
 /// No-op emit closure — isolates accumulation cost from serialization/IO.
 fn noop_emit(_ev: &wide_log::WideEvent<EventKey>) {}
@@ -64,7 +64,7 @@ fn capture_emit() -> (
     (slot, emit)
 }
 
-// ---------- Benchmarks ----------
+// Benchmarks
 
 /// Benchmark: guard create + drop with no operations in between.
 /// Measures the baseline overhead of the guard lifecycle (thread_local

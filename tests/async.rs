@@ -201,7 +201,7 @@ async fn concurrent_tasks_have_separate_events() {
     }
 }
 
-// ---- WideLogLayer middleware test ----
+// WideLogLayer middleware test
 
 use std::convert::Infallible;
 use wide_log::__re_exports::tower::{Layer, Service};
@@ -263,7 +263,7 @@ async fn middleware_handler_can_use_macros() {
     assert!(current().is_none());
 }
 
-// ---- Issue #24: WideLogLayer with preset ----
+// Issue #24: WideLogLayer with preset
 
 #[tokio::test]
 async fn middleware_with_preset_applies_to_request() {
@@ -331,7 +331,7 @@ async fn middleware_with_preset_applies_to_request() {
     assert_eq!(parsed["status"], "running");
 }
 
-// ---- scope cancellation ----
+// scope cancellation
 
 #[tokio::test]
 async fn scope_emits_on_cancellation() {
@@ -377,7 +377,7 @@ async fn scope_emits_on_cancellation() {
     assert!(parsed["event"]["id"].is_str());
 }
 
-// ---- concurrency stress test ----
+// concurrency stress test
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn one_thousand_concurrent_scopes() {
@@ -449,7 +449,7 @@ async fn one_thousand_concurrent_scopes() {
     }
 }
 
-// ── Issue #24: with_preset / scope_with_defaults / WideLogLayer::with_preset ─
+// Issue #24: with_preset, scope_with_defaults, WideLogLayer::with_preset
 
 #[tokio::test]
 async fn scope_with_defaults_applies_preset_before_handler() {
@@ -553,7 +553,7 @@ async fn builder_with_preset_propagates_through_with_emit() {
     assert_eq!(parsed["service"]["name"], "propagated");
 }
 
-// ---- future size ----
+// future size
 
 // The futures returned by the `scope()` family and by the middleware must
 // store the future they wrap exactly once. An `async fn` (or `async`

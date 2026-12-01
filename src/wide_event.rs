@@ -369,7 +369,7 @@ impl<K: Key> std::fmt::Debug for WideEvent<K> {
     }
 }
 
-// ── Direct serializer (bypasses serde) ──
+// Direct serializer (bypasses serde)
 
 #[inline]
 fn write_event<K: Key, W: std::io::Write>(ev: &WideEvent<K>, w: &mut W) -> std::io::Result<()> {
@@ -638,7 +638,7 @@ mod tests {
         const MESSAGE_KEY: &'static str = "message";
     }
 
-    // ── Basic tests ──
+    // Basic tests
 
     #[test]
     fn new_is_empty() {
@@ -680,7 +680,7 @@ mod tests {
         assert_eq!(e.len(), 3);
     }
 
-    // ── Object tests ──
+    // Object tests
 
     #[test]
     fn object_creates_nested() {
@@ -702,7 +702,7 @@ mod tests {
         assert_eq!(e.len(), 1, "only one top-level entry");
     }
 
-    // ── Type conflict tests (fn pointer version) ──
+    // Type conflict tests (fn pointer version)
 
     #[test]
     fn object_type_conflict_replaces_with_object() {
@@ -729,7 +729,7 @@ mod tests {
         assert_eq!(COUNTER.load(Ordering::SeqCst), 1);
     }
 
-    // ── Serialization tests ──
+    // Serialization tests
 
     #[test]
     fn to_json_valid() {
@@ -774,7 +774,7 @@ mod tests {
         );
     }
 
-    // ── Path method tests ──
+    // Path method tests
 
     #[test]
     fn add_path_single_segment() {
@@ -812,7 +812,7 @@ mod tests {
         assert_eq!(json, r#"{"duration":{"total_ms":42}}"#);
     }
 
-    // ── inc / dec / add_n tests ──
+    // inc / dec / add_n tests
 
     #[test]
     fn inc_initializes_to_one() {
@@ -867,7 +867,7 @@ mod tests {
         assert_eq!(e.to_json().unwrap(), r#"{"requests":7}"#);
     }
 
-    // ── Path inc/dec/add_n tests ──
+    // Path inc/dec/add_n tests
 
     #[test]
     fn inc_path_single_segment() {
@@ -912,7 +912,7 @@ mod tests {
         assert!(json.contains(r#""requests":7"#));
     }
 
-    // ── Log entry tests ──
+    // Log entry tests
 
     #[test]
     fn append_log_entry_single() {

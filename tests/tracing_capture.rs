@@ -78,7 +78,7 @@ fn parse_log(parsed: &sonic_rs::Value) -> &sonic_rs::Array {
     parsed["log"].as_array().expect("log is an array")
 }
 
-// ---- capture of the five canonical levels ----
+// capture of the five canonical levels
 
 #[test]
 fn captures_all_levels_in_order() {
@@ -111,7 +111,7 @@ fn captures_all_levels_in_order() {
     }
 }
 
-// ---- payload rendering rules ----
+// payload rendering rules
 
 #[test]
 fn message_only_event_keeps_clean_message() {
@@ -194,7 +194,7 @@ fn event_with_no_message_and_no_fields_is_skipped() {
     assert!(parsed["log"].is_null() || parse_log(&parsed).is_empty());
 }
 
-// ---- level floor and tee semantics ----
+// level floor and tee semantics
 
 #[test]
 fn with_max_level_skips_lower_levels_but_still_forwards() {
@@ -226,7 +226,7 @@ fn with_max_level_skips_lower_levels_but_still_forwards() {
     );
 }
 
-// ---- guard-context edge cases ----
+// guard-context edge cases
 
 #[test]
 fn no_guard_active_captures_nothing_and_does_not_panic() {
@@ -264,7 +264,7 @@ fn nested_guards_capture_into_the_innermost_event() {
     assert_eq!(outer_log[0]["message"].as_str(), Some("outer record"));
 }
 
-// ---- reserved target: no self-capture ----
+// reserved target: no self-capture
 
 #[test]
 fn emit_side_record_is_not_self_captured() {
@@ -315,7 +315,7 @@ fn emit_side_record_is_not_self_captured() {
     );
 }
 
-// ---- buffer behavior ----
+// buffer behavior
 
 #[test]
 fn long_message_is_captured_and_buffer_is_reused() {
@@ -336,7 +336,7 @@ fn long_message_is_captured_and_buffer_is_reused() {
     assert_eq!(log[1]["message"].as_str(), Some("short after long"));
 }
 
-// ---- cross-module capture ----
+// cross-module capture
 
 mod child {
     // Capturing from a child module mirrors a dependency crate: the
@@ -366,7 +366,7 @@ fn assert_child_capture() {
     assert_eq!(log[0]["message"].as_str(), Some("from a child function"));
 }
 
-// ---- empty message convention ----
+// empty message convention
 
 #[test]
 fn empty_message_is_captured_as_an_empty_entry() {
@@ -385,7 +385,7 @@ fn empty_message_is_captured_as_an_empty_entry() {
     assert_eq!(log[0]["message"].as_str(), Some(""));
 }
 
-// ---- capture-only stack prints nothing; raw-JSON emit prints the bare line ----
+// capture-only stack prints nothing, raw-JSON emit prints the bare line
 
 #[test]
 fn capture_only_stack_dispatches_only_wide_log_emit_record() {
