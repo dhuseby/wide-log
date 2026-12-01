@@ -19,7 +19,6 @@ faststr = "=0.2.34"
 itoa = "1"
 jiff = "1"
 ryu = "1"
-rustc-hash = "2"
 serde = { version = "1", features = ["derive"] }
 smallvec = { version = "1", features = ["union", "serde"] }
 sonic-rs = "=0.5.12"

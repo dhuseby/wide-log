@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unwind. The scope future rejects another poll after such a panic.
 - Every public item that the `wide_log` macro emits into the using
   crate now carries a rustdoc comment.
+- Removed the unused `rustc-hash` dependency from the manifest.
 - New optional dependency `pin-project-lite` 0.2, enabled by the
   `tokio` feature. `tokio` already depends on it, so it adds no new
   crate to the build.
