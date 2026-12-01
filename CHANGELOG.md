@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.10.0] - 2026-11-30
 
 ### Changed
 - The futures returned by the async `scope()` family and by
@@ -16,27 +16,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are now plain functions that return the inner future:
   `scope_default()`, `scope_default_with_defaults()`,
   `scope_default_with_defaults_arc()`, the internal `scope_log_hook()`,
-  and the `async move` block in the `WideLogLayer` middleware. For a
-  4096-byte wrapped future, `scope()` goes from 12448 to 8304 bytes,
-  `scope_default()` from 16552 to 8304 bytes, and the boxed middleware
-  future from 32936 to 8304 bytes. Callers that `.await` or spawn these
-  functions need no change; behavior is unchanged.
-
-- `scope()` and `scope_with_defaults()` are plain functions that return
-  a hand-written future (`wide_log::__macro_internals::ScopeFuture`)
-  and no longer `async fn`s, so the wrapped future is stored once. For
-  a 4096-byte wrapped future, every future of the `scope()` family and
-  the boxed middleware future is now 4192 bytes. Callers that `.await`
-  or spawn these functions need no change. Lazy initialization, unpolled
-  drop, normal completion, and cancellation are unchanged: the event is
-  still built on the first poll, a scope future dropped before its first
-  poll still emits nothing, and on completion or cancellation the wrapped
-  future still drops before the event is emitted.
+  and the `async move` block in the `WideLogLayer` middleware.
+  `scope()` and `scope_with_defaults()` are plain functions that return
+  a hand-written future (`wide_log::__macro_internals::ScopeFuture`), so
+  the wrapped future is stored once. For a 4096-byte wrapped future,
+  `scope()` goes from 12448 to 4192 bytes, `scope_default()` from 16552
+  to 4192 bytes, and the boxed middleware future from 32936 to 4192
+  bytes. Callers that `.await` or spawn these functions need no change;
+  behavior is unchanged. Lazy initialization, unpolled drop, normal
+  completion, and cancellation are unchanged: the event is still built
+  on the first poll, a scope future dropped before its first poll still
+  emits nothing, and on completion or cancellation the wrapped future
+  still drops before the event is emitted.
 - The generated `scope()` calls `scope_with_defaults()` with an empty
   preset; the two no longer carry duplicate setup code.
 - If a caller catches a panic from the wrapped future's `poll`, the event
   is emitted when the scope future is dropped, not during the original
   unwind. The scope future rejects another poll after such a panic.
+- Every public item that the `wide_log` macro emits into the using
+  crate now carries a rustdoc comment.
 - New optional dependency `pin-project-lite` 0.2, enabled by the
   `tokio` feature. `tokio` already depends on it, so it adds no new
   crate to the build.
@@ -48,6 +46,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   poll; the preset runs on the first poll), and unit tests for
   `ScopeFuture` in `src/scope_future.rs`, including completion and
   caught-panic behavior.
+
+### Acknowledgements
+- Ben Cottrell (tamwuff) contributed PR #26, which replaced the
+  `async fn` forwarding layers with the hand-written `ScopeFuture` and
+  cut the size of every future in the `scope()` family. Thank you,
+  Ben.
 
 ## [0.9.0] - 2026-11-19
 
@@ -1326,6 +1330,8 @@ For maximum durability, use `FlushPolicy::per_line()`.
 - Examples: `basic`, `custom_emit`, `explicit_duration`.
 - Integration and macro test suites.
 
+[0.10.0]: https://github.com/dhuseby/wide-log/releases/tag/0.10.0
+[0.9.0]: https://github.com/dhuseby/wide-log/releases/tag/0.9.0
 [0.8.0]: https://github.com/dhuseby/wide-log/releases/tag/0.8.0
 [0.7.0]: https://github.com/dhuseby/wide-log/releases/tag/0.7.0
 [0.6.5]: https://github.com/dhuseby/wide-log/releases/tag/0.6.5
